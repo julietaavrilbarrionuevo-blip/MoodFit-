@@ -1,0 +1,6 @@
+{
+  "name": "MoodFit ✨",
+  "description": "Tu generador inteligente de outfits basado en IA. Combina estilo, personalidad y estado de ánimo para lucir increíble todos los días.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

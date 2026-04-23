@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection Test
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) 
+        && incoming().keys().hasAll(['email', 'name'])
+        && incoming().email is string
+        && incoming().name is string;
+      allow update: if isOwner(userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'bio', 'avatar', 'preferences']);
+    }
+
+    // Wardrobe Items
+    function isValidWardrobe(data) {
+      return data.name is string && data.name.size() <= 100
+        && data.type in ['Superior', 'Inferior', 'Calzado', 'Accesorio', 'Abrigo']
+        && (data.hexColor == null || (data.hexColor is string && data.hexColor.size() <= 7));
+    }
+
+    match /wardrobe/{itemId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() 
+        && incoming().userId == request.auth.uid
+        && incoming().keys().hasAll(['name', 'type', 'color', 'userId'])
+        && isValidWardrobe(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid
+        && incoming().userId == request.auth.uid
+        && isValidWardrobe(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'type', 'color', 'hexColor', 'style', 'season', 'imageUrl', 'isFavorite']);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // Favorites & History
+    match /favorites/{outfitId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && incoming().userId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /history/{outfitId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

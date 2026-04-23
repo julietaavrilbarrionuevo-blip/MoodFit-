@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-sidebar: var(--brand-sidebar);
+  --color-brand-lavender: #E6E6FA;
+  --color-brand-deep-lavender: #D1C4E9;
+  --color-brand-pink: #FCE4EC;
+  --color-brand-blue: #E3F2FD;
+  --color-brand-border: var(--brand-border);
+  
+  --color-text-main: var(--text-main);
+  --color-text-sub: var(--text-sub);
+  
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+}
+
+@layer base {
+  :root {
+    --brand-bg: #FFFBF2;
+    --brand-sidebar: #FFFFFF;
+    --brand-border: #F0E6D2;
+    --text-main: #4A4A4A;
+    --text-sub: #8E8E8E;
+    --card-bg: #FFFFFF;
+  }
+
+  .dark {
+    --brand-bg: #121212;
+    --brand-sidebar: #1E1E1E;
+    --brand-border: #2D2D2D;
+    --text-main: #E0E0E0;
+    --text-sub: #A0A0A0;
+    --card-bg: #1E1E1E;
+  }
+
+  body {
+    background-color: var(--brand-bg);
+    color: var(--text-main);
+    @apply antialiased transition-colors duration-300;
+  }
+}
+
+.glass {
+  background-color: var(--card-bg);
+  border: 1px solid var(--brand-border);
+}
+
+.cute-shadow {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.cute-card {
+  @apply rounded-xl p-6 transition-all duration-300;
+  background-color: var(--card-bg);
+  border: 1px solid var(--brand-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.btn-primary {
+  @apply bg-brand-deep-lavender text-white font-semibold py-3 px-6 rounded-xl transition-all active:scale-[0.98];
+  box-shadow: 0 4px 14px rgba(209, 196, 233, 0.4);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    @apply opacity-90;
+  }
+}
+
+.btn-secondary {
+  @apply font-semibold py-3 px-6 rounded-xl transition-all active:scale-[0.98] border;
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  border-color: var(--brand-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+.tag {
+  @apply px-4 py-2 rounded-full border text-sm transition-all;
+  background-color: var(--brand-bg);
+  color: var(--text-main);
+  border-color: var(--brand-border);
+}
+
+.tag-selected {
+  @apply bg-brand-deep-lavender border-brand-deep-lavender text-white;
+}
